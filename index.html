@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TwinTurbo">
+    <title>TwinTurbo</title>
+
+    <link rel="icon" type="image/png" sizes="96x96" href="favicon/favicon-96x96.png">
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+    <link rel="shortcut icon" href="favicon/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+    <link rel="manifest" href="favicon/site.webmanifest">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* Big Shoulders Font */
+        @font-face {
+            font-family: 'Big Shoulders';
+            src: url('Big_Shoulders/BigShoulders-VariableFont_opsz,wght.ttf') format('truetype');
+            font-weight: 100 900;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg: #242424;
+            --accent: #E31F26;
+            --white: #ffffff;
+            --gray: #999999;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Big Shoulders', sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: opacity 0.3s ease;
+        }
+
+        a:hover {
+            opacity: 0.8;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-link {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .nav-link:hover::before {
+            width: 100%;
+        }
+
+        .nav-link.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px);
+        }
+
+        .logo {
+            height: 100px;
+            width: auto;
+        }
+
+        /* Hero with Image Sequence */
+        .hero-wrapper {
+            height: 500vh;
+        }
+
+        .hero {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .hero-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            transform-origin: center center;
+        }
+
+        /* Parallel Red Panels (both tilted 10 degrees - parallel to each other) */
+        .red-panel-left,
+        .red-panel-right {
+            position: absolute;
+            top: -10%;
+            width: 60%;
+            height: 120%;
+            background: var(--accent);
+            z-index: 2;
+            transform: rotate(10deg);
+        }
+
+        .red-panel-left {
+            left: -100%;
+        }
+
+        .red-panel-right {
+            right: -100%;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            opacity: 1;
+            transition: opacity 0.3s;
+            z-index: 5;
+        }
+
+        .scroll-hint .scroll-icon {
+            width: 32px;
+            height: 32px;
+            filter: invert(1);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .scroll-hint span {
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .scroll-hint.hidden {
+            opacity: 0;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(8px);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scaleY(0.5);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scaleY(1);
+                opacity: 1;
+            }
+        }
+
+        /* Content Overlays */
+        .content-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 4rem;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .content-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* About Section */
+        .about-content {
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--white);
+            opacity: 0;
+            margin-bottom: 1.5rem;
+            transform: translateY(30px);
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 2rem;
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        .section-text {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.9;
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        /* Contact Section */
+        .contact-content {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .contact-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .contact-email {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 1rem;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        .contact-email a {
+            color: var(--white);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            padding-bottom: 2px;
+        }
+
+        .contact-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            transform: translateY(30px);
+            opacity: 0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-textarea {
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: var(--white);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            padding: 1rem 3rem;
+            background: var(--white);
+            color: var(--accent);
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            justify-self: center;
+            grid-column: 1 / -1;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Social Links */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        .social-links a {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--white);
+            transform: scale(1.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav {
+                padding: 1rem 1.5rem;
+            }
+
+            .logo {
+                height: 50px;
+            }
+
+            .hero-frame {
+                object-fit: contain;
+                object-position: center;
+                background: #000;
+            }
+
+            .content-overlay {
+                padding: 4rem 1.25rem 1.5rem;
+                overflow-y: auto;
+                align-items: center;
+                justify-content: flex-start;
+            }
+
+            .about-content {
+                padding-top: 1rem;
+                max-width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: calc(100vh - 6rem);
+            }
+
+            .contact-content {
+                padding-top: 1rem;
+                padding-bottom: 1.5rem;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .section-label {
+                font-size: 0.65rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .section-text {
+                font-size: 0.9rem;
+                line-height: 1.7;
+            }
+
+            .contact-header {
+                margin-bottom: 1.5rem;
+            }
+
+            .contact-email {
+                font-size: 1rem;
+            }
+
+            .contact-form {
+                grid-template-columns: 1fr;
+                gap: 0.875rem;
+            }
+
+            .form-label {
+                font-size: 0.65rem;
+            }
+
+            .form-input,
+            .form-textarea {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .form-textarea {
+                min-height: 80px;
+            }
+
+            .submit-btn {
+                padding: 0.875rem 2rem;
+                font-size: 0.8rem;
+                margin-top: 0.5rem;
+            }
+
+            .social-links {
+                margin-top: 1.5rem;
+                margin-bottom: 0.5rem;
+                gap: 1.5rem;
+            }
+
+            .social-links a {
+                font-size: 1.5rem;
+            }
+
+            .scroll-hint {
+                bottom: 1rem;
+            }
+
+            .scroll-hint .scroll-icon {
+                width: 24px;
+                height: 24px;
+            }
+
+            .scroll-hint span {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="#" class="nav-link" id="navAbout">Haqqımızda</a>
+        <a href="#">
+            <img src="Logo_Main logo.svg" alt="TwinTurbo" class="logo">
+        </a>
+        <a href="#" class="nav-link" id="navContact">Əlaqə</a>
+    </nav>
+
+    <!-- Hero Section with Everything -->
+    <div class="hero-wrapper" id="heroWrapper">
+        <section class="hero" id="hero">
+            <!-- Video Frame -->
+            <img id="heroFrame" class="hero-frame" src="Website BG/Website Hero Draft/Website Hero Draft_00000.jpg"
+                alt="Hero">
+
+            <!-- Parallel Red Panels -->
+            <div class="red-panel-left" id="redPanelLeft"></div>
+            <div class="red-panel-right" id="redPanelRight"></div>
+
+            <!-- About Us Overlay -->
+            <div class="content-overlay" id="aboutOverlay">
+                <div class="about-content">
+                    <div class="section-label" id="aboutLabel">Haqqımızda</div>
+                    <h2 class="section-title" id="aboutTitle">TwinTurbo Nədir?</h2>
+                    <p class="section-text" id="aboutText">
+                        TwinTurbo Azərbaycanlı avtomobil həvəskarlarını bir araya gətirmək məqsədilə yaradılmış
+                        avtomobil mədəniyyəti platformasıdır.<br><br>
+                        Bizim əsas məqsədimiz avtomobillərə, motorsporta və sürət dünyasına marağı olan insanları vahid
+                        bir icma ətrafında toplamaq və bu sahədə keyfiyyətli məzmunu Azərbaycan dilində təqdim
+                        etməkdir.<br><br>
+                        Əgər sürət və mühərrik səsi səni həyəcanlandırırsa, deməli, düzgün yerdəsən.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Contact Overlay -->
+            <div class="content-overlay" id="contactOverlay">
+                <div class="contact-content">
+                    <div class="contact-header">
+                        <div class="section-label" id="contactLabel">Əlaqə</div>
+                        <h2 class="section-title" id="contactTitle">Bizimlə Əlaqə</h2>
+                        <p class="contact-email" id="contactEmail">
+                            <a href="mailto:info@twinturbo.az">info@twinturbo.az</a>
+                        </p>
+                    </div>
+
+                    <form class="contact-form" id="contactForm">
+                        <div class="form-group">
+                            <label class="form-label" for="firstName">Ad</label>
+                            <input type="text" id="firstName" class="form-input" placeholder="Azər">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="lastName">Soyad</label>
+                            <input type="text" id="lastName" class="form-input" placeholder="Məmmədov">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">E-poçt Adresi</label>
+                            <input type="email" id="email" class="form-input" placeholder="azermammdov@gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="subject">Mövzu</label>
+                            <input type="text" id="subject" class="form-input"
+                                placeholder="Müraciətiniz nə ilə bağlıdır?">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="message">Mesaj</label>
+                            <textarea id="message" class="form-textarea" placeholder="Mesajınız..."></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Göndər</button>
+                    </form>
+
+                    <div class="social-links" id="socialLinks">
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scroll-hint" id="scrollHint">
+                <img src="scroll-bar.svg" alt="Scroll" class="scroll-icon">
+                <span>Aşağı sürüşdür</span>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Elements
+        const frameCount = 32;
+        const framePath = 'Website BG/Website Hero Draft/Website Hero Draft_';
+        const heroFrame = document.getElementById('heroFrame');
+        const heroWrapper = document.getElementById('heroWrapper');
+        const scrollHint = document.getElementById('scrollHint');
+        const redPanelLeft = document.getElementById('redPanelLeft');
+        const redPanelRight = document.getElementById('redPanelRight');
+        const navAbout = document.getElementById('navAbout');
+        const navContact = document.getElementById('navContact');
+
+        // Content elements
+        const aboutOverlay = document.getElementById('aboutOverlay');
+        const aboutLabel = document.getElementById('aboutLabel');
+        const aboutTitle = document.getElementById('aboutTitle');
+        const aboutText = document.getElementById('aboutText');
+
+        const contactOverlay = document.getElementById('contactOverlay');
+        const contactLabel = document.getElementById('contactLabel');
+        const contactTitle = document.getElementById('contactTitle');
+        const contactEmail = document.getElementById('contactEmail');
+        const contactForm = document.getElementById('contactForm');
+        const socialLinks = document.getElementById('socialLinks');
+
+        // Scroll positions for navigation
+        const ABOUT_SCROLL = 0.38;
+        const CONTACT_SCROLL = 0.65;
+
+        // Preload all frames
+        const frames = [];
+        for (let i = 0; i < frameCount; i++) {
+            const img = new Image();
+            img.src = `${framePath}${String(i).padStart(5, '0')}.jpg`;
+            frames.push(img);
+        }
+
+        // Helper function for easing
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        // Scroll to specific progress
+        function scrollToProgress(targetProgress) {
+            const wrapperHeight = heroWrapper.offsetHeight - window.innerHeight;
+            const targetScroll = wrapperHeight * targetProgress;
+            window.scrollTo({
+                top: targetScroll,
+                behavior: 'smooth'
+            });
+        }
+
+        // Navigation click handlers
+        navAbout.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollToProgress(ABOUT_SCROLL);
+        });
+
+        navContact.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollToProgress(CONTACT_SCROLL);
+        });
+
+        // Combined ScrollTrigger for all animations
+        ScrollTrigger.create({
+            trigger: '#heroWrapper',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.1,
+            onUpdate: (self) => {
+                const progress = self.progress;
+
+                // Phase 1: Video plays (0% - 20%) - faster scrolling
+                if (progress <= 0.2) {
+                    const videoProgress = progress / 0.2;
+                    const frameIndex = Math.min(
+                        Math.floor(videoProgress * frameCount),
+                        frameCount - 1
+                    );
+                    heroFrame.src = frames[frameIndex].src;
+                    heroFrame.style.transform = 'scale(1)';
+                }
+
+                // Phase 2: Video zoom out + Red panels slide in (20% - 32%)
+                if (progress > 0.2 && progress <= 0.32) {
+                    const transitionProgress = (progress - 0.2) / 0.12;
+                    const easedProgress = easeInOutCubic(transitionProgress);
+
+                    // Zoom out video (scale from 1 to 0.8)
+                    const scale = 1 - (easedProgress * 0.2);
+                    heroFrame.style.transform = `scale(${scale})`;
+
+                    // Red panels slide in from sides (-100% to 0%) with slight rotation effect
+                    const panelPos = -100 + (easedProgress * 100);
+                    const panelRotate = 10 - (easedProgress * 2); // Slight rotation change
+                    redPanelLeft.style.left = panelPos + '%';
+                    redPanelLeft.style.transform = `rotate(${panelRotate}deg)`;
+                    redPanelRight.style.right = panelPos + '%';
+                    redPanelRight.style.transform = `rotate(${panelRotate}deg)`;
+                } else if (progress > 0.32) {
+                    // Panels fully merged
+                    redPanelLeft.style.left = '0%';
+                    redPanelRight.style.right = '0%';
+                    heroFrame.style.transform = 'scale(0.8)';
+                }
+
+                // Hide scroll hint
+                if (progress > 0.02) {
+                    scrollHint.classList.add('hidden');
+                } else {
+                    scrollHint.classList.remove('hidden');
+                }
+
+                // Hide nav links when red screen is visible
+                if (progress >= 0.32) {
+                    navAbout.classList.add('hidden');
+                    navContact.classList.add('hidden');
+                } else {
+                    navAbout.classList.remove('hidden');
+                    navContact.classList.remove('hidden');
+                }
+
+                // Phase 3: About Us appears as panels merge (28% - 55%)
+                if (progress >= 0.28 && progress < 0.58) {
+                    aboutOverlay.classList.add('visible');
+
+                    // Animate in as panels close (28% - 38%) with stagger and scale
+                    if (progress <= 0.38) {
+                        const aboutIn = easeOutCubic((progress - 0.28) / 0.1);
+
+                        // Label - first to appear
+                        const labelProgress = Math.min(aboutIn * 1.5, 1);
+                        aboutLabel.style.opacity = labelProgress * 0.7;
+                        aboutLabel.style.transform = `translateY(${40 - labelProgress * 40}px) scale(${0.8 + labelProgress * 0.2})`;
+
+                        // Title - appears with slight delay and scale effect
+                        const titleProgress = Math.max(0, (aboutIn - 0.15) / 0.85);
+                        aboutTitle.style.opacity = titleProgress;
+                        aboutTitle.style.transform = `translateY(${50 - titleProgress * 50}px) scale(${0.9 + titleProgress * 0.1})`;
+
+                        // Text - appears last with fade in
+                        const textProgress = Math.max(0, (aboutIn - 0.3) / 0.7);
+                        aboutText.style.opacity = textProgress;
+                        aboutText.style.transform = `translateY(${30 - textProgress * 30}px)`;
+                    }
+                    // Hold (38% - 50%)
+                    else if (progress <= 0.5) {
+                        aboutLabel.style.opacity = 0.7;
+                        aboutLabel.style.transform = 'translateY(0) scale(1)';
+                        aboutTitle.style.opacity = 1;
+                        aboutTitle.style.transform = 'translateY(0) scale(1)';
+                        aboutText.style.opacity = 1;
+                        aboutText.style.transform = 'translateY(0)';
+                    }
+                    // Animate out (50% - 58%) with upward and fade
+                    else {
+                        const aboutOut = 1 - easeOutCubic((progress - 0.5) / 0.08);
+                        aboutLabel.style.opacity = aboutOut * 0.7;
+                        aboutLabel.style.transform = `translateY(${-40 * (1 - aboutOut)}px) scale(${0.9 + aboutOut * 0.1})`;
+                        aboutTitle.style.opacity = aboutOut;
+                        aboutTitle.style.transform = `translateY(${-50 * (1 - aboutOut)}px) scale(${0.95 + aboutOut * 0.05})`;
+                        aboutText.style.opacity = aboutOut;
+                        aboutText.style.transform = `translateY(${-30 * (1 - aboutOut)}px)`;
+                    }
+                } else if (progress < 0.28) {
+                    aboutOverlay.classList.remove('visible');
+                    aboutLabel.style.opacity = 0;
+                    aboutTitle.style.opacity = 0;
+                    aboutText.style.opacity = 0;
+                }
+
+                // Phase 4: Contact appears (58% - 100%)
+                if (progress >= 0.58) {
+                    aboutOverlay.classList.remove('visible');
+                    contactOverlay.classList.add('visible');
+
+                    // Animate in (58% - 75%) with enhanced stagger and scale
+                    const contactIn = Math.min(easeOutCubic((progress - 0.58) / 0.17), 1);
+
+                    // Label with scale
+                    const labelProgress = Math.min(contactIn * 1.5, 1);
+                    contactLabel.style.opacity = labelProgress * 0.7;
+                    contactLabel.style.transform = `translateY(${40 - labelProgress * 40}px) scale(${0.8 + labelProgress * 0.2})`;
+
+                    // Title with scale
+                    const titleDelay = Math.max(0, (contactIn - 0.1) / 0.9);
+                    contactTitle.style.opacity = titleDelay;
+                    contactTitle.style.transform = `translateY(${40 - titleDelay * 40}px) scale(${0.9 + titleDelay * 0.1})`;
+
+                    // Email with fade
+                    const emailDelay = Math.max(0, (contactIn - 0.2) / 0.8);
+                    contactEmail.style.opacity = emailDelay;
+                    contactEmail.style.transform = `translateY(${25 - emailDelay * 25}px)`;
+
+                    // Form with fade and slight scale
+                    const formDelay = Math.max(0, (contactIn - 0.35) / 0.65);
+                    contactForm.style.opacity = formDelay;
+                    contactForm.style.transform = `translateY(${35 - formDelay * 35}px) scale(${0.95 + formDelay * 0.05})`;
+
+                    // Social links with bounce effect
+                    const socialDelay = Math.max(0, (contactIn - 0.5) / 0.5);
+                    socialLinks.style.opacity = socialDelay;
+                    socialLinks.style.transform = `translateY(${20 - socialDelay * 20}px) scale(${0.9 + socialDelay * 0.1})`;
+                } else {
+                    contactOverlay.classList.remove('visible');
+                    contactLabel.style.opacity = 0;
+                    contactTitle.style.opacity = 0;
+                    contactEmail.style.opacity = 0;
+                    contactForm.style.opacity = 0;
+                    socialLinks.style.opacity = 0;
+                }
+            }
+        });
+
+        // Form submission handler
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Mesajınız üçün təşəkkür edirik! Tezliklə sizə cavab verəcəyik.');
+        });
+    </script>
+</body>
+
+</html>
